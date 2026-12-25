@@ -1,0 +1,29 @@
+# 🎾 Tennis Star Training
+
+A fun 10–20 minute daily tennis program for a 7-year-old red-ball player. It works on a phone, tablet or PC, and nearly every activity can be done **at home**.
+
+## What's inside
+- **Today**: a new plan every day with a weekly theme (Forehand Monday, Speedy Feet Tuesday, Backhand Wednesday, Bouncy Thursday, Rocket Serve Friday, Net Ninja Saturday, Game Day Sunday). You can choose 10, 15 or 20 minutes and Home or Court. 🔀 swaps one activity and 🎲 gives a new mix.
+- **Training player**: an animated picture for each activity, a big countdown timer with beeps, simple steps, a coach tip, easier and harder versions, and a link to example videos on YouTube (watch them together). There is also an optional voice that reads the steps out loud.
+- **Records**: activities marked 🏅 ask for a score (for example, most bounces in a row). Personal records are tracked and charted.
+- **Motivation**: stars, levels (from 🐣 Little Racquet to 🏆 Grand Slam Champ), streaks, 19 badges and confetti.
+- **Progress**: a calendar, totals, practice time by skill, and a red-ball skill checklist for parents to tick off.
+- **Journal**: record or upload photos and videos to compare strokes over time, plus a training history with moods and notes.
+
+All data stays **on the device** in the browser. No account, no server. Use ⚙️ → Export backup now and then. Photos and videos are not included in the backup.
+
+## Run it on this PC
+```powershell
+cd D:\Code\TennisTrainning; python -m http.server 8123
+```
+Then open http://localhost:8123 in your browser.
+
+## Put it on a phone (recommended)
+Host the folder on any free static web host, for example GitHub Pages or Netlify Drop (drag the folder onto app.netlify.com/drop). Open the link on the phone, then choose **Add to Home Screen**. It then opens like an app and works offline on court.
+
+Progress is saved separately in each browser and on each device. Pick one device as "the tennis phone", or move data between devices with Export/Import.
+
+## Customising
+- Activities, weekly themes, levels, badges and the skill checklist are all in `js/drills.js`.
+- After changing files, bump `VERSION` in `sw.js` so phones pick up the update.
+"# tennisdrills" 

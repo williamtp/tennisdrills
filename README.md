@@ -7,6 +7,7 @@ A fun 10–20 minute daily tennis program for a 7-year-old red-ball player. It w
 - **Training player**: an animated picture for each activity, a big countdown timer with beeps, simple steps, a coach tip, easier and harder versions, and an optional voice that reads the steps out loud.
 - **Hand-picked videos** (🎬): 35 activities have one or two example videos that play inside the app. Each one comes from a checked publisher: tennis federations (LTA, USTA, Tennis Australia, Tennis Ireland), Judy Murray's Tennis at Home, named coaches, and Cosmic Kids Yoga or GoNoodle for the cool-down. Videos labelled "for grown-ups" are for the parent. The list, with the checks done, is in `js/videos.js`.
 - **Records**: activities marked 🏅 ask for a score (for example, most bounces in a row). Personal records are tracked and charted.
+- **Real-life rewards** 🎁: you set them up in ⚙️ Settings, for example 🍭 Pick your own snack every 10 training days (about 2 weeks) and 🎉 Yes Day every 20 training days (about a month). Her progress bars are on the Today screen, a celebration pops up when she earns one, and you tap "✓ Given" once she has it. The Progress tab keeps a history.
 - **Motivation**: stars, levels (from 🐣 Little Racquet to 🏆 Grand Slam Champ), streaks, 19 badges and confetti.
 - **Progress**: a calendar, totals, practice time by skill, and a red-ball skill checklist for parents to tick off.
 - **Journal**: record or upload photos and videos to compare strokes over time, plus a training history with moods and notes.

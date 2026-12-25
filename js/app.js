@@ -8,10 +8,27 @@
     v: 1, profile: null,
     settings: { length: 15, place: 'home', sound: true, voice: false },
     sessions: [], scores: {}, milestones: {}, badges: {}, plans: {}, pbCount: 0, mediaCount: 0,
+    rewards: DEFAULT_REWARDS(), rewardsGiven: {},
   });
+  /* Real-life rewards set by the parent. "every" = number of training days (full daily trainings) to earn it once.
+     Defaults: ~2 weeks and ~1 month of training with a few rest days allowed. */
+  function DEFAULT_REWARDS() {
+    return [
+      { id: 'r_snack', emoji: '🍭', name: 'Pick your own snack', every: 10 },
+      { id: 'r_yes', emoji: '🎉', name: 'Yes Day!', every: 20 },
+    ];
+  }
   let data;
   try { data = Object.assign(DEFAULT(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { data = DEFAULT(); }
   const save = () => localStorage.setItem(KEY, JSON.stringify(data));
+
+  /* ---- rewards ---- */
+  const trainingDays = () => new Set(data.sessions.filter(s => !s.single).map(s => s.date)).size;
+  function rewardState(r, days = trainingDays()) {
+    const earned = Math.floor(days / r.every); const given = (data.rewardsGiven[r.id] || []).length;
+    const into = days % r.every;
+    return { earned, given, pending: Math.max(0, earned - given), into, left: r.every - into };
+  }
 
   const MediaDB = {
     db: null,
@@ -190,6 +207,28 @@
   $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { tab = b.dataset.tab; render(); } });
 
   /* ================= TODAY ================= */
+  function rewardsCard() {
+    if (!data.rewards.length) return '';
+    const days = trainingDays();
+    return `<div class="card rewards-card">
+      <h3>🎁 My rewards</h3>
+      ${data.rewards.map(r => {
+        const st = rewardState(r, days);
+        return `${st.pending ? `<div class="reward-ready">
+            <div class="re">${esc(r.emoji)}</div>
+            <div class="grow"><b>You earned: ${esc(r.name)}${st.pending > 1 ? ` ×${st.pending}` : ''}!</b><div class="small">Show this to your grown-up 🥳</div></div>
+            <button class="btn yellow" data-give="${esc(r.id)}">✓ Given</button>
+          </div>` : ''}
+          <div class="reward-row">
+            <div class="re">${esc(r.emoji)}</div>
+            <div class="grow"><div class="row between"><b>${esc(r.name)}</b><span class="small muted">${st.into}/${r.every}</span></div>
+              <div class="level-bar"><div style="width:${(st.into / r.every) * 100}%;background:linear-gradient(90deg,#7c5cff,#ff5d8f)"></div></div>
+              <div class="small muted">${st.left} more training day${st.left === 1 ? '' : 's'} to go!</div></div>
+          </div>`;
+      }).join('')}
+      <div class="small muted">A training day = finishing a full daily training. 🎾</div>
+    </div>`;
+  }
   function viewToday() {
     const st = stats(); const lv = levelOf(st.stars); const p = todayPlan();
     const theme = THEMES[new Date().getDay()]; const s = data.settings;
@@ -210,6 +249,7 @@
           <h2>Training done today!</h2>
           <div>You earned ${doneToday.reduce((a, x) => a + x.stars, 0)} ⭐ — see you tomorrow, champ!</div>
         </div>` : ''}
+      ${rewardsCard()}
       <div class="card theme-card">
         <div class="small" style="opacity:.85;font-weight:800">TODAY'S THEME</div>
         <h2>${CATS[theme.focus].emoji} ${theme.name}</h2>
@@ -258,6 +298,15 @@
       if (set === 'cat') drillFilter.cat = v;
       if (set === 'dplace') drillFilter.place = v;
       save(); render(); return;
+    }
+    const give = t.closest('[data-give]');
+    if (give) {
+      const r = data.rewards.find(x => x.id === give.dataset.give);
+      if (r && confirm(`Mark "${r.name}" as given?`)) {
+        (data.rewardsGiven[r.id] = data.rewardsGiven[r.id] || []).push(dayKey());
+        save(); render(); confetti(); chime();
+      }
+      return;
     }
     const sw = t.closest('[data-swap]');
     if (sw) {
@@ -469,7 +518,10 @@
     const secs = Math.max(60, Math.round((Date.now() - P.startedAt) / 1000));
     const sess = { id: uid(), date: k, ts: Date.now(), secs: Math.min(secs, P.items.reduce((a, i) => a + i.secs, 0) + 600), single: P.single,
       items: P.results.filter(Boolean).map(r => ({ id: r.id, cat: r.cat, done: r.done, rating: r.rating || 0, score: r.score ?? null })), stars, mood: null, note: '' };
+    const daysBefore = trainingDays();
     data.sessions.push(sess);
+    const daysAfter = trainingDays();
+    P.newRewards = data.rewards.filter(r => Math.floor(daysAfter / r.every) > Math.floor(daysBefore / r.every));
     const after = stats();
     const newBadges = BADGES.filter(b => !data.badges[b.id] && b.test(data, after));
     newBadges.forEach(b => data.badges[b.id] = k);
@@ -485,6 +537,7 @@
       <div class="huge">🏆</div>
       <h1>Amazing work, ${esc(data.profile.name)}!</h1>
       <h2>+${s.stars} ⭐</h2>
+      ${P.newRewards.map(r => `<div class="card reward-unlocked"><div class="re-big">${esc(r.emoji)}</div><div class="small" style="font-weight:900;letter-spacing:.08em">🎁 REWARD UNLOCKED!</div><h2>${esc(r.name)}</h2><div>Show this to your grown-up!</div></div>`).join('')}
       <div class="muted">🔥 ${P.after.streak} day${P.after.streak === 1 ? '' : 's'} in a row · ${Math.round(s.secs / 60)} min of tennis</div>
       ${P.levelUp ? `<div class="card" style="margin-top:12px"><div style="font-size:3rem">${P.levelUp.emoji}</div><h2>LEVEL UP! You are now a ${P.levelUp.name}!</h2></div>` : ''}
       ${P.pbs.length ? `<div class="card" style="margin-top:12px"><h2>📈 New records!</h2>${P.pbs.map(p => { const d = byId(p.id); return `<div><b>${d.emoji} ${esc(d.name)}</b>: ${p.v} ${esc(d.challenge.unit)} <span class="muted">(was ${p.prev})</span></div>`; }).join('')}</div>` : ''}
@@ -613,6 +666,16 @@
         ${Object.entries(CATS).map(([k, c]) => `<div class="bar"><span class="lbl">${c.emoji} ${c.label}</span><div class="track"><div class="fill" style="width:${((catSecs[k] || 0) / maxCat) * 100}%;background:${c.color}"></div></div><span class="small">${Math.round((catSecs[k] || 0) / 60)}m</span></div>`).join('')}
       </div>
       <div class="card">
+        <h3>🎁 Rewards received</h3>
+        ${(() => {
+          const got = []; data.rewards.forEach(r => (data.rewardsGiven[r.id] || []).forEach(d => got.push({ r, d })));
+          Object.keys(data.rewardsGiven).filter(id => !data.rewards.some(r => r.id === id)).forEach(id => data.rewardsGiven[id].forEach(d => got.push({ r: { emoji: '🎁', name: 'Reward' }, d })));
+          got.sort((a, b) => b.d.localeCompare(a.d));
+          return got.length ? got.map(g => `<div class="row between" style="padding:6px 0;border-bottom:1px solid #eef2f6"><span>${esc(g.r.emoji)} <b>${esc(g.r.name)}</b></span><span class="small muted">${fmtDate(g.d)}</span></div>`).join('')
+            : `<p class="muted">No rewards yet. Keep training — the first one is ${Math.min(...data.rewards.map(r => rewardState(r).left), Infinity)} training days away!</p>`;
+        })()}
+      </div>
+      <div class="card">
         <h3>🎖️ Badges (${Object.keys(data.badges).length}/${BADGES.length})</h3>
         <div class="badges">${BADGES.map(b => `<div class="badge ${data.badges[b.id] ? '' : 'locked'}"><div class="e">${b.emoji}</div><div class="n">${b.name}</div><div class="d">${data.badges[b.id] ? fmtDate(data.badges[b.id]) : esc(b.desc)}</div></div>`).join('')}</div>
       </div>
@@ -693,6 +756,20 @@
       data.profile = p; save(); closeModal(); render(); confetti(30);
     };
   }
+  const REWARD_IDEAS = [
+    { emoji: '🎬', name: 'Movie night — she picks the film', every: 7 },
+    { emoji: '🍕', name: 'She picks dinner', every: 10 },
+    { emoji: '🎾', name: 'New tennis balls or wristband', every: 15 },
+    { emoji: '🏊', name: 'Special outing', every: 30 },
+  ];
+  function rewardRow(r) {
+    return `<div class="rw-row" data-rid="${esc(r.id)}">
+      <input type="text" class="rw-emoji" maxlength="4" value="${esc(r.emoji)}" aria-label="Emoji"/>
+      <input type="text" class="rw-name" maxlength="40" value="${esc(r.name)}" placeholder="Reward name" aria-label="Reward name"/>
+      <label class="rw-every-l">every <input type="number" class="rw-every" min="1" max="365" value="${Number(r.every) || 10}" aria-label="Training days"/> days</label>
+      <button class="btn small danger" data-rwdel title="Remove">✖</button>
+    </div>`;
+  }
   function openSettings() {
     const p = { ...data.profile }; const s = data.settings;
     showModal(`<h2>⚙️ Settings</h2>
@@ -700,6 +777,13 @@
       <label class="f">Sound & voice</label>
       <label class="milestone"><input type="checkbox" id="stSound" ${s.sound ? 'checked' : ''}/> 🔔 Beeps & timer sounds</label>
       <label class="milestone"><input type="checkbox" id="stVoice" ${s.voice ? 'checked' : ''}/> 🗣️ Coach voice reads the instructions out loud</label>
+      <label class="f">🎁 Rewards (for grown-ups)</label>
+      <p class="small muted" style="margin-top:0">She earns a reward each time she reaches the number of training days. Example: 10 ≈ every 2 weeks, 20 ≈ every month, with a few rest days allowed.</p>
+      <div id="rwList">${data.rewards.map(rewardRow).join('')}</div>
+      <div class="chips" style="margin:8px 0">
+        ${REWARD_IDEAS.map((x, i) => `<button class="chip" data-idea="${i}">+ ${x.emoji} ${esc(x.name)}</button>`).join('')}
+        <button class="chip" data-idea="-1">+ Other…</button>
+      </div>
       <label class="f">Backup</label>
       <p class="small muted" style="margin-top:0">Progress is saved on this device. Export a backup file now and then (photos/videos are not included).</p>
       <div class="row"><button class="btn" id="stExport">⬇️ Export backup</button><button class="btn" id="stImport">⬆️ Import backup</button></div>
@@ -707,7 +791,19 @@
       <button class="btn danger" id="stReset">Reset all progress</button>
       <div class="row" style="margin-top:16px"><button class="btn" data-close>Cancel</button><button class="btn primary grow" id="stSave">Save</button></div>`);
     bindPick('pfAvatar', p, 'avatar'); bindPick('pfColor', p, 'color');
+    $('#rwList').onclick = e => { const x = e.target.closest('[data-rwdel]'); if (x) x.closest('.rw-row').remove(); };
+    $$('[data-idea]').forEach(b => b.onclick = () => {
+      const i = Number(b.dataset.idea); const idea = i >= 0 ? REWARD_IDEAS[i] : { emoji: '🎁', name: '', every: 10 };
+      $('#rwList').insertAdjacentHTML('beforeend', rewardRow({ id: 'r_' + uid(), ...idea }));
+      if (i < 0) $('#rwList .rw-row:last-child .rw-name').focus();
+    });
     $('#stSave').onclick = () => {
+      data.rewards = $$('#rwList .rw-row').map(row => ({
+        id: row.dataset.rid,
+        emoji: $('.rw-emoji', row).value.trim() || '🎁',
+        name: $('.rw-name', row).value.trim(),
+        every: Math.max(1, Math.round(Number($('.rw-every', row).value) || 10)),
+      })).filter(r => r.name);
       p.name = $('#pfName').value.trim() || data.profile.name;
       data.profile = p; s.sound = $('#stSound').checked; s.voice = $('#stVoice').checked;
       save(); closeModal(); render(); toast('Saved ✓');
@@ -720,7 +816,7 @@
     $('#stImport').onclick = () => $('#importInput').click();
     $('#stReset').onclick = () => {
       if (confirm('Delete ALL trainings, records, badges and checklist? (Photos/videos stay in the journal.) This cannot be undone.')) {
-        const keepProfile = data.profile; data = DEFAULT(); data.profile = keepProfile; save(); closeModal(); render(); toast('Progress reset');
+        const keepProfile = data.profile, keepRewards = data.rewards; data = DEFAULT(); data.profile = keepProfile; data.rewards = keepRewards; save(); closeModal(); render(); toast('Progress reset');
       }
     };
   }

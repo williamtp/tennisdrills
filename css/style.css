@@ -238,3 +238,16 @@ label.f { display: block; font-weight: 800; margin: 12px 0 6px; }
 .video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
 .video-meta { padding: 8px 12px 10px; }
 .video-meta .small { color: var(--green-d); font-weight: 800; }
+
+/* ---------- rewards ---------- */
+.rewards-card { background: linear-gradient(135deg, #fff7e0, #ffe9f1); }
+.reward-row, .reward-ready { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+.reward-row .re, .reward-ready .re { font-size: 2.2rem; width: 52px; text-align: center; flex: none; }
+.reward-ready { background: #fff; border-radius: 16px; padding: 10px; margin-bottom: 6px; box-shadow: var(--shadow); border: 3px solid var(--yellow); animation: pop .6s ease; }
+.reward-unlocked { margin-top: 12px; background: linear-gradient(135deg, #ffd23f, #ff9fb3); }
+.reward-unlocked .re-big { font-size: 4rem; animation: pop .8s ease; }
+.rw-row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+.rw-row .rw-emoji { width: 52px; text-align: center; font-size: 1.3rem; padding: 6px; }
+.rw-row .rw-name { flex: 1; min-width: 140px; }
+.rw-every-l { font-size: .9rem; font-weight: 800; white-space: nowrap; }
+.rw-every { width: 64px; font: inherit; border: 2px solid #dbe3ea; border-radius: 12px; padding: 8px; text-align: center; }

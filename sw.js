@@ -1,5 +1,5 @@
 /* Offline cache so the app works on court without Wi-Fi. Bump VERSION after changing files. */
-const VERSION = 'tennis-star-v2';
+const VERSION = 'tennis-star-v3';
 const FILES = ['./', 'index.html', 'css/style.css', 'js/drills.js', 'js/videos.js', 'js/art.js', 'js/app.js', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', e => {

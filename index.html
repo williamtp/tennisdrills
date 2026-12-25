@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#2bb673" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Tennis Star Training</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">🎾</span> <span id="brandName">Tennis Star</span></div>
+    <div class="top-stats" id="topStats"></div>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙️</button>
+  </header>
+
+  <main id="view"></main>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="today" class="active"><span>🏠</span>Today</button>
+    <button data-tab="drills"><span>📚</span>Drills</button>
+    <button data-tab="progress"><span>📈</span>Progress</button>
+    <button data-tab="journal"><span>🎬</span>Journal</button>
+  </nav>
+
+  <div id="overlay" class="overlay hidden"></div>
+  <div id="modal" class="modal hidden"></div>
+  <div id="confetti"></div>
+  <input type="file" id="mediaInput" accept="image/*,video/*" capture="environment" hidden />
+  <input type="file" id="mediaPick" accept="image/*,video/*" hidden />
+  <input type="file" id="importInput" accept="application/json" hidden />
+
+  <script src="js/drills.js"></script>
+  <script src="js/art.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

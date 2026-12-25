@@ -50,7 +50,26 @@
   const fmtDate = k => fromKey(k).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
   const mmss = s => `${Math.floor(s / 60)}:${pad(Math.max(0, Math.round(s % 60)))}`;
   const byId = id => DRILLS.find(d => d.id === id);
-  const ytUrl = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
+  /* Hand-checked videos only (js/videos.js). Played in-app via youtube-nocookie, no related videos from other channels. */
+  function videoHtml(d) {
+    const list = (typeof VIDEOS !== 'undefined' && VIDEOS[d.id]) || [];
+    if (!list.length) return '';
+    return `<div class="videos"><h3>🎬 Watch how it's done</h3>${list.map(v => `
+      <div class="video" data-video="${esc(v.id)}"${v.start ? ` data-start="${Number(v.start)}"` : ''}>
+        <button class="video-cover" aria-label="Play video: ${esc(v.title)}">
+          <img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy"/><span class="play">▶</span>
+        </button>
+        <div class="video-meta"><b>${esc(v.title)}</b><div class="small">✅ ${esc(v.channel)}${v.note ? ` · ${esc(v.note)}` : ''}</div></div>
+      </div>`).join('')}</div>`;
+  }
+  document.addEventListener('click', e => {
+    const cover = e.target.closest('.video-cover'); if (!cover) return;
+    const box = cover.closest('[data-video]'); const id = box.dataset.video; const start = box.dataset.start;
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&rel=0&playsinline=1&modestbranding=1${start ? '&start=' + start : ''}`;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = 'Video';
+    cover.replaceWith(f);
+  });
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
   function hash(str) { let h = 2166136261; for (const c of str) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -291,7 +310,7 @@
           return `<button class="drill-card" data-open="${d.id}">${art(d.art)}
             <div class="body"><span class="tag" style="background:${c.color}">${c.emoji} ${c.label}</span>
             <div class="name">${d.emoji} ${esc(d.name)}</div>
-            <div class="small muted">${d.where.includes('home') ? '🏠 ' : ''}${d.where.includes('court') ? '🎾' : ''}${b != null ? ` · 🏅 ${b} ${esc(d.challenge.unit)}` : ''}</div></div>
+            <div class="small muted">${d.where.includes('home') ? '🏠 ' : ''}${d.where.includes('court') ? '🎾' : ''}${typeof VIDEOS !== 'undefined' && VIDEOS[d.id] ? ' 🎬' : ''}${b != null ? ` · 🏅 ${b} ${esc(d.challenge.unit)}` : ''}</div></div>
           </button>`;
         }).join('')}
       </div>`;
@@ -307,10 +326,8 @@
       <div class="variants"><div>🐢 <b>Easier:</b> ${esc(d.easier)}</div><div>💪 <b>Harder:</b> ${esc(d.harder)}</div></div>
       ${d.gear.length ? `<div class="gear">🧰 You need: ${d.gear.map(esc).join(', ')}</div>` : '<div class="gear">🧰 No equipment needed!</div>'}
       ${!d.where.includes('home') ? `<div class="home-tip">🎾 This one needs a court.</div>` : ''}
-      <div class="row" style="margin-top:10px">
-        <a class="btn" href="${ytUrl(d.yt)}" target="_blank" rel="noopener">▶️ Watch example videos</a>
-        ${d.challenge ? `<span class="small muted">🏅 Record: <b>${bestOf(d.id) ?? '—'}</b> ${esc(d.challenge.unit)}</span>` : ''}
-      </div>`;
+      ${d.challenge ? `<div class="small muted" style="margin-top:8px">🏅 Record: <b>${bestOf(d.id) ?? '—'}</b> ${esc(d.challenge.unit)}</div>` : ''}
+      ${videoHtml(d)}`;
   }
   function openDrill(id) {
     const d = byId(id);
@@ -365,8 +382,8 @@
         <div class="variants"><div>🐢 <b>Easier:</b> ${esc(d.easier)}</div><div>💪 <b>Harder:</b> ${esc(d.harder)}</div></div>
         ${d.gear.length ? `<div class="gear">🧰 ${d.gear.map(esc).join(', ')}</div>` : ''}
         ${d.challenge ? `<div class="home-tip">🏅 Challenge: <b>${esc(d.challenge.q)}</b> — record: <b>${bestOf(d.id) ?? '—'}</b> ${esc(d.challenge.unit)}</div>` : ''}
-        <div class="row" style="margin-top:10px"><a class="btn" href="${ytUrl(d.yt)}" target="_blank" rel="noopener">▶️ Watch example videos</a>
-        ${data.settings.voice ? `<button class="btn" id="pSpeak">🔊 Read again</button>` : ''}</div>
+        ${data.settings.voice ? `<div class="row" style="margin-top:10px"><button class="btn" id="pSpeak">🔊 Read again</button></div>` : ''}
+        ${videoHtml(d)}
       </div>`;
       updateRing();
       $('#pGo').onclick = toggleTimer;

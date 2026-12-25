@@ -1,6 +1,6 @@
 /* Offline cache so the app works on court without Wi-Fi. Bump VERSION after changing files. */
-const VERSION = 'tennis-star-v1';
-const FILES = ['./', 'index.html', 'css/style.css', 'js/drills.js', 'js/art.js', 'js/app.js', 'manifest.webmanifest', 'icon.svg'];
+const VERSION = 'tennis-star-v2';
+const FILES = ['./', 'index.html', 'css/style.css', 'js/drills.js', 'js/videos.js', 'js/art.js', 'js/app.js', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
